@@ -9,14 +9,15 @@
     Loader2,
     ShoppingBag,
     Download,
-    Share2
+    Share2,
+    MessageCircle
   } from 'lucide-svelte';
   import { cart } from '$lib/stores/cart.svelte';
   import { formatINR, paiseToRupeesInput, rupeesToPaise } from '$lib/utils/money';
   import { onlineState } from '$lib/stores/online.svelte';
   import { toast } from '$lib/stores/toast.svelte';
   import { generateInvoicePdfFromApi } from '$lib/pdf/mappers';
-  import { downloadPdfBlob, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
   import type { CustomerDTO } from '$lib/server/repositories/customers.repository';
 
   let { data } = $props();
@@ -88,6 +89,21 @@
       });
     } catch {
       toast.error('Share cancelled or failed');
+    } finally {
+      pdfBusy = false;
+    }
+  }
+
+  async function openCreatedWhatsApp() {
+    if (!createdInvoice) return;
+    pdfBusy = true;
+    try {
+      const pdf = await generateInvoicePdfFromApi(createdInvoice.id, data.firm);
+      if (!openWhatsAppChat(pdf.phone, pdf.summaryText)) {
+        toast.error('Customer phone number missing');
+      }
+    } catch {
+      toast.error('Failed to prepare WhatsApp message');
     } finally {
       pdfBusy = false;
     }
@@ -255,24 +271,33 @@
         Total: <strong>{formatINR(createdInvoice.grand_total)}</strong> • Status:
         <span class="uppercase">{createdInvoice.payment_status}</span>
       </p>
-      <div class="mt-4 grid grid-cols-2 gap-2">
+      <div class="mt-4 grid grid-cols-3 gap-2">
         <button
           type="button"
           disabled={pdfBusy}
           onclick={downloadCreatedPdf}
-          class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-3 text-sm font-bold text-white dark:bg-sky-500 dark:text-slate-950"
+          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-slate-900 px-2.5 py-3 text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950"
         >
-          <Download class="h-4 w-4" />
-          <span>Download PDF</span>
+          <Download class="h-4 w-4 shrink-0" />
+          <span>PDF</span>
         </button>
         <button
           type="button"
           disabled={pdfBusy}
           onclick={shareCreatedPdf}
-          class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-bold text-white"
+          class="tap-target flex items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-3 text-xs font-bold"
         >
-          <Share2 class="h-4 w-4" />
-          <span>Share / WA</span>
+          <Share2 class="h-4 w-4 shrink-0" />
+          <span>Share PDF</span>
+        </button>
+        <button
+          type="button"
+          disabled={pdfBusy}
+          onclick={openCreatedWhatsApp}
+          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-3 text-xs font-bold text-white"
+        >
+          <MessageCircle class="h-4 w-4 shrink-0" />
+          <span>WhatsApp</span>
         </button>
       </div>
       <div class="mt-2 flex justify-center gap-3">

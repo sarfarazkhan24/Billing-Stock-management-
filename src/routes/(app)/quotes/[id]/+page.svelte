@@ -1,9 +1,9 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
-  import { ArrowLeft, Download, Share2, ArrowRightCircle, CheckCircle2 } from 'lucide-svelte';
+  import { ArrowLeft, Download, Share2, MessageCircle, ArrowRightCircle, CheckCircle2 } from 'lucide-svelte';
   import { formatINR } from '$lib/utils/money';
   import { generateDocumentPdf } from '$lib/pdf';
-  import { downloadPdfBlob, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
   import { cart } from '$lib/stores/cart.svelte';
   import { toast } from '$lib/stores/toast.svelte';
 
@@ -62,6 +62,18 @@
         phone: data.customer?.phone ?? '',
         summaryText: pdf.summaryText
       });
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function handleWhatsApp() {
+    busy = true;
+    try {
+      const pdf = await buildPdf();
+      if (!openWhatsAppChat(data.customer?.phone ?? '', pdf.summaryText)) {
+        toast.error('Customer phone number missing');
+      }
     } finally {
       busy = false;
     }
@@ -133,8 +145,11 @@
     <button type="button" disabled={busy} onclick={handleDownload} class="tap-target rounded-xl border border-[var(--border)] p-2.5" aria-label="Download PDF">
       <Download class="h-4 w-4" />
     </button>
-    <button type="button" disabled={busy} onclick={handleShare} class="tap-target rounded-xl bg-emerald-600 p-2.5 text-white" aria-label="Share">
+    <button type="button" disabled={busy} onclick={handleShare} class="tap-target rounded-xl border border-[var(--border)] p-2.5" aria-label="Share PDF">
       <Share2 class="h-4 w-4" />
+    </button>
+    <button type="button" disabled={busy} onclick={handleWhatsApp} class="tap-target rounded-xl bg-emerald-600 p-2.5 text-white" aria-label="WhatsApp">
+      <MessageCircle class="h-4 w-4" />
     </button>
   </div>
 </header>

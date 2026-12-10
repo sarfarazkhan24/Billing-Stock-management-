@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Search, Download, Share2, FileText, Loader2 } from 'lucide-svelte';
+  import { Search, Download, Share2, MessageCircle, FileText, Loader2 } from 'lucide-svelte';
   import { formatINR } from '$lib/utils/money';
   import { generateInvoicePdfFromApi } from '$lib/pdf/mappers';
   import { generateDocumentPdf } from '$lib/pdf';
-  import { downloadPdfBlob, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
   import { toast } from '$lib/stores/toast.svelte';
   import type { HistoryDocRow } from './+page.server';
 
@@ -122,6 +122,21 @@
       busyKey = null;
     }
   }
+
+  async function handleWhatsApp(doc: HistoryDocRow) {
+    const key = `wa-${doc.kind}-${doc.id}`;
+    busyKey = key;
+    try {
+      const pdf = await buildPdfForDoc(doc);
+      if (!openWhatsAppChat(pdf.phone, pdf.summaryText)) {
+        toast.error('Customer phone number missing');
+      }
+    } catch {
+      toast.error('Failed to prepare WhatsApp message');
+    } finally {
+      busyKey = null;
+    }
+  }
 </script>
 
 <svelte:head>
@@ -182,7 +197,7 @@
           <div class="text-right text-base font-extrabold">{formatINR(doc.grand_total)}</div>
         </div>
 
-        <div class="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-2.5">
+        <div class="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-2.5">
           <button
             type="button"
             disabled={busyKey !== null}
@@ -201,14 +216,28 @@
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleShare(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white"
+            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-bold"
           >
             {#if busyKey === `sh-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
             {:else}
               <Share2 class="h-4 w-4" />
             {/if}
-            <span>Share / WhatsApp</span>
+            <span>Share</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busyKey !== null}
+            onclick={() => handleWhatsApp(doc)}
+            class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white"
+          >
+            {#if busyKey === `wa-${doc.kind}-${doc.id}`}
+              <Loader2 class="h-4 w-4 animate-spin" />
+            {:else}
+              <MessageCircle class="h-4 w-4" />
+            {/if}
+            <span>WhatsApp</span>
           </button>
         </div>
       </div>

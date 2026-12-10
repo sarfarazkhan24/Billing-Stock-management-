@@ -10,6 +10,17 @@ export function buildWhatsAppUrl(phone: string, text: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * Opens WhatsApp directly to the customer's chat with pre-filled summary text.
+ * Returns false if no valid phone digits are available.
+ */
+export function openWhatsAppChat(phone: string, text: string): boolean {
+  const normalized = normalizeIndianPhone(phone);
+  if (!normalized) return false;
+  window.open(`https://wa.me/${normalized}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  return true;
+}
+
 export function downloadPdfBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
