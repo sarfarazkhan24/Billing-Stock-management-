@@ -27,18 +27,21 @@
 
 <nav
   aria-label="Primary Navigation"
-  class="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur"
+  class="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[#1E293B] bg-[#0F172A] text-white"
 >
   <div class="mx-auto grid max-w-2xl grid-cols-5">
     {#each navItems as item}
       {@const active = isActive(item.href, page.url.pathname)}
       <a
         href={item.href}
-        class="tap-target flex flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors {active
-          ? 'text-sky-600 dark:text-sky-400'
-          : 'text-[var(--text-muted)] hover:text-[var(--text)]'}"
+        class="tap-target relative flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold transition-colors {active
+          ? 'text-[#E59E28]'
+          : 'text-[#94A3B8] hover:text-white'}"
       >
-        <item.icon class="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
+        {#if active}
+          <span class="absolute top-0 h-0.5 w-8 rounded-b-full bg-[#E59E28]"></span>
+        {/if}
+        <item.icon class="h-5 w-5" strokeWidth={active ? 2.3 : 1.8} />
         <span>{item.label}</span>
       </a>
     {/each}

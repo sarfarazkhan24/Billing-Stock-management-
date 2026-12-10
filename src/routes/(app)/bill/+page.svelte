@@ -235,27 +235,29 @@
 </script>
 
 <svelte:head>
-  <title>Bill — Ellora Steel Furniture</title>
+  <title>Quick POS Billing — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+<header class="sticky top-0 z-30 flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
   <div>
-    <h1 class="text-lg font-bold">New Bill</h1>
+    <h1 class="text-base font-extrabold tracking-tight">Quick POS Billing</h1>
     {#if cart.quotationId}
-      <p class="text-xs font-semibold text-sky-600">Converting Quotation #{cart.quotationId}</p>
+      <p class="text-[11px] font-semibold text-[#E59E28]">Converting Quotation #{cart.quotationId}</p>
+    {:else}
+      <p class="text-[11px] font-medium text-[#94A3B8]">SAIF ENTERPRISES</p>
     {/if}
   </div>
   <div class="flex items-center gap-2">
     <a
       href="/catalog"
-      class="tap-target flex items-center rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-bold"
+      class="tap-target flex items-center rounded-xl bg-[#1E293B] px-3 py-2 text-xs font-bold text-white"
     >
       + Catalog
     </a>
     <button
       type="button"
       onclick={() => (showCustomForm = !showCustomForm)}
-      class="tap-target flex items-center rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950"
+      class="tap-target flex items-center rounded-xl bg-[#E59E28] px-3 py-2 text-xs font-bold text-white hover:bg-[#D97706]"
     >
       + Custom
     </button>
@@ -602,10 +604,10 @@
             <button
               type="button"
               onclick={() => (paymentMode = mode as 'cash' | 'upi' | 'bank')}
-              class="tap-target rounded-xl border py-2.5 text-xs font-bold uppercase {paymentMode ===
+              class="tap-target rounded-xl border py-2.5 text-xs font-bold uppercase transition {paymentMode ===
               mode
-                ? 'border-slate-900 bg-slate-900 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
-                : 'border-[var(--border)] bg-[var(--bg)]'}"
+                ? 'border-[#E59E28] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-text)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'}"
             >
               {mode}
             </button>
@@ -617,10 +619,12 @@
             <button
               type="button"
               onclick={() => (paymentStatus = st as 'paid' | 'partial' | 'pending')}
-              class="tap-target rounded-xl border py-2.5 text-xs font-bold capitalize {paymentStatus ===
+              class="tap-target rounded-xl border py-2.5 text-xs font-bold capitalize transition {paymentStatus ===
               st
-                ? 'border-emerald-600 bg-emerald-600 text-white'
-                : 'border-[var(--border)] bg-[var(--bg)]'}"
+                ? st === 'paid'
+                  ? 'border-[#15803D] bg-[var(--status-success-soft)] text-[var(--status-success-text)]'
+                  : 'border-[#E59E28] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-text)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'}"
             >
               {st}
             </button>
@@ -654,13 +658,13 @@
       <button
         type="submit"
         disabled={submitting || !onlineState.isOnline}
-        class="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-4 text-base font-extrabold text-white shadow-lg transition active:scale-[0.99] disabled:opacity-60"
+        class="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E59E28] py-4 text-base font-extrabold text-white shadow-lg transition hover:bg-[#D97706] active:scale-[0.99] disabled:opacity-60"
       >
         {#if submitting}
           <Loader2 class="h-5 w-5 animate-spin" />
           <span>Generating Bill...</span>
         {:else}
-          <span>Complete Bill • {formatINR(cart.totals.grandTotal)}</span>
+          <span class="tabular-nums">Generate PDF Invoice • {formatINR(cart.totals.grandTotal)}</span>
         {/if}
       </button>
     </form>

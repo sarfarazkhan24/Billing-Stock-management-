@@ -140,37 +140,41 @@
 </script>
 
 <svelte:head>
-  <title>Document History — Ellora</title>
+  <title>Document History — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-  <h1 class="text-lg font-bold">Document History</h1>
-  <div class="relative mt-2">
+<header class="bg-[#0F172A] px-4 py-3.5 text-white">
+  <h1 class="text-base font-extrabold tracking-tight">Document History</h1>
+  <p class="text-[11px] font-medium text-[#94A3B8] tabular-nums">{filtered.length} document(s)</p>
+</header>
+
+<div class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur">
+  <div class="relative">
     <Search
-      class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+      class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
     />
     <input
       type="search"
       bind:value={search}
       placeholder="Search number, customer, phone, or date..."
-      class="tap-target w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pr-3 pl-9 text-sm outline-none focus:border-sky-500"
+      class="tap-target w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[#E59E28]"
     />
   </div>
 
-  <div class="mt-2 flex gap-2">
+  <div class="mt-2.5 flex gap-2">
     {#each ['all', 'invoice', 'quotation'] as k}
       <button
         type="button"
         onclick={() => (kindFilter = k as 'all' | 'invoice' | 'quotation')}
-        class="rounded-full px-3 py-1 text-xs font-semibold capitalize {kindFilter === k
-          ? 'bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950'
-          : 'bg-[var(--surface-muted)] text-[var(--text-muted)]'}"
+        class="rounded-full px-3.5 py-1.5 text-xs font-bold capitalize transition {kindFilter === k
+          ? 'bg-[#E59E28] text-white'
+          : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]'}"
       >
         {k === 'all' ? 'All' : `${k}s`}
       </button>
     {/each}
   </div>
-</header>
+</div>
 
 <main class="space-y-3 p-4">
   {#if filtered.length === 0}

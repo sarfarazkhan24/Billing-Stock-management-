@@ -62,25 +62,25 @@
 </script>
 
 <svelte:head>
-  <title>Sales Reports — Ellora</title>
+  <title>Sales Reports — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+<header class="sticky top-0 z-30 flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
   <div class="flex items-center gap-2">
-    <a href="/more" aria-label="Back" class="tap-target flex items-center justify-center rounded-xl p-2">
+    <a href="/more" aria-label="Back" class="tap-target flex items-center justify-center rounded-xl bg-[#1E293B] p-2">
       <ArrowLeft class="h-5 w-5" />
     </a>
-    <h1 class="text-lg font-bold">Sales Reports</h1>
+    <h1 class="text-base font-extrabold">Sales Reports</h1>
   </div>
 
   <button
     type="button"
     onclick={exportCsv}
     disabled={rows.length === 0}
-    class="tap-target flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-bold disabled:opacity-50"
+    class="tap-target flex items-center gap-1 rounded-xl bg-[#E59E28] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
   >
     <Download class="h-4 w-4" />
-    <span>CSV</span>
+    <span>Export CSV</span>
   </button>
 </header>
 

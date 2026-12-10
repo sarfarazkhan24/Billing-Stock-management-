@@ -6,14 +6,17 @@
 
   interface Props {
     product: ProductDTO;
+    initialDelta?: number;
     onClose: () => void;
     onUpdated: (newQty: number) => void;
   }
 
-  let { product, onClose, onUpdated }: Props = $props();
+  let { product, initialDelta = 1, onClose, onUpdated }: Props = $props();
 
-  let delta = $state(1);
-  let reason = $state<'restock' | 'adjustment' | 'return'>('restock');
+  let delta = $state(initialDelta);
+  let reason = $state<'restock' | 'adjustment' | 'return'>(
+    initialDelta < 0 ? 'adjustment' : 'restock'
+  );
   let note = $state('');
   let saving = $state(false);
   let errorMsg = $state('');
@@ -22,7 +25,7 @@
 
   function bump(amount: number) {
     delta += amount;
-    if (delta > 0) reason = 'restock';
+    if (delta > 0 && reason === 'adjustment') reason = 'restock';
     else if (delta < 0) reason = 'adjustment';
   }
 
@@ -83,24 +86,24 @@
   ></button>
 
   <div
-    class="pb-safe relative z-10 w-full max-w-2xl rounded-t-3xl border-t border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl"
+    class="pb-safe relative z-10 w-full max-w-2xl rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--surface)] p-5 shadow-2xl"
   >
     <div class="mb-4 flex items-start justify-between gap-3">
       <div>
-        <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
           {product.category_name}
         </span>
-        <h2 class="text-base font-bold">{product.name}</h2>
-        <p class="mt-0.5 text-xs text-[var(--text-muted)]">
-          Current stock: <strong class="text-[var(--text)]">{product.stock_qty}</strong>
-          → New: <strong class={projectedQty < 0 ? 'text-rose-600' : 'text-sky-600'}>{projectedQty}</strong>
+        <h2 class="text-base font-extrabold">{product.name}</h2>
+        <p class="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
+          Current: <strong class="text-[var(--text)]">{product.stock_qty}</strong>
+          → New: <strong class={projectedQty < 0 ? 'text-rose-600' : 'text-[#D97706]'}>{projectedQty}</strong>
         </p>
       </div>
       <button
         type="button"
         aria-label="Close"
         onclick={onClose}
-        class="tap-target flex items-center justify-center rounded-xl bg-[var(--surface-muted)] p-2"
+        class="tap-target flex items-center justify-center rounded-xl bg-[var(--bg-surface-subtle)] p-2"
       >
         <X class="h-5 w-5" />
       </button>
@@ -112,13 +115,32 @@
       </div>
     {/if}
 
+    <!-- Segmented Type Selector -->
+    <div class="mb-4 grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-surface-subtle)] p-1">
+      {#each [
+        { id: 'restock', label: 'Restock' },
+        { id: 'adjustment', label: 'Adjustment' },
+        { id: 'return', label: 'Return' }
+      ] as opt}
+        <button
+          type="button"
+          onclick={() => (reason = opt.id as 'restock' | 'adjustment' | 'return')}
+          class="tap-target rounded-lg py-2 text-xs font-bold transition {reason === opt.id
+            ? 'bg-[#0F172A] text-white shadow-xs'
+            : 'text-[var(--text-muted)]'}"
+        >
+          {opt.label}
+        </button>
+      {/each}
+    </div>
+
     <!-- Stepper + direct input -->
     <div class="flex items-center gap-3">
       <button
         type="button"
         aria-label="Decrease quantity"
         onclick={() => bump(-1)}
-        class="tap-target flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] text-lg font-bold active:scale-95"
+        class="tap-target flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-lg font-bold active:scale-95"
       >
         <Minus class="h-5 w-5" />
       </button>
@@ -127,14 +149,14 @@
         type="number"
         aria-label="Quantity change"
         bind:value={delta}
-        class="tap-target h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-center text-xl font-extrabold outline-none focus:border-sky-500"
+        class="tap-target h-12 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-center text-xl font-extrabold tabular-nums outline-none focus:border-[#E59E28]"
       />
 
       <button
         type="button"
         aria-label="Increase quantity"
         onclick={() => bump(1)}
-        class="tap-target flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] text-lg font-bold active:scale-95"
+        class="tap-target flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-lg font-bold active:scale-95"
       >
         <Plus class="h-5 w-5" />
       </button>
@@ -146,46 +168,35 @@
         <button
           type="button"
           onclick={() => (delta = quick)}
-          class="tap-target rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-bold transition active:scale-95 {delta ===
+          class="tap-target rounded-xl border py-2 text-xs font-bold tabular-nums transition active:scale-95 {delta ===
           quick
-            ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
-            : ''}"
+            ? 'border-[#E59E28] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-text)]'
+            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'}"
         >
           {quick > 0 ? `+${quick}` : quick}
         </button>
       {/each}
     </div>
 
-    <!-- Reason & Note -->
-    <div class="mt-4 grid grid-cols-3 gap-2">
-      <select
-        aria-label="Reason"
-        bind:value={reason}
-        class="tap-target col-span-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2.5 text-xs font-semibold"
-      >
-        <option value="restock">Restock</option>
-        <option value="adjustment">Adjustment</option>
-        <option value="return">Return</option>
-      </select>
-      <input
-        type="text"
-        bind:value={note}
-        placeholder="Note (e.g. Truck delivery)"
-        class="tap-target col-span-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm outline-none focus:border-sky-500"
-      />
-    </div>
+    <!-- Note -->
+    <input
+      type="text"
+      bind:value={note}
+      placeholder="Note (optional, e.g. Truck delivery)"
+      class="tap-target mt-3 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm outline-none focus:border-[#E59E28]"
+    />
 
     <button
       type="button"
       disabled={saving || delta === 0 || projectedQty < 0 || !onlineState.isOnline}
       onclick={handleSave}
-      class="tap-target mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-base font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-50 dark:bg-sky-500 dark:text-slate-950"
+      class="tap-target mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E59E28] py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#D97706] active:scale-[0.99] disabled:opacity-50"
     >
       {#if saving}
         <Loader2 class="h-5 w-5 animate-spin" />
         <span>Updating...</span>
       {:else}
-        <span>Save Stock ({delta > 0 ? `+${delta}` : delta})</span>
+        <span>Confirm Stock Update ({delta > 0 ? `+${delta}` : delta})</span>
       {/if}
     </button>
   </div>

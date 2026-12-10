@@ -55,19 +55,19 @@
   <title>{data.product.name} — Ellora</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+<header class="sticky top-0 z-30 flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
   <div class="flex items-center gap-2">
-    <a href="/catalog" aria-label="Back to catalog" class="tap-target flex items-center justify-center rounded-xl p-2">
+    <a href="/catalog" aria-label="Back to catalog" class="tap-target flex items-center justify-center rounded-xl bg-[#1E293B] p-2">
       <ArrowLeft class="h-5 w-5" />
     </a>
-    <h1 class="line-clamp-1 text-lg font-bold">Product Details</h1>
+    <h1 class="line-clamp-1 text-base font-extrabold">Product Details</h1>
   </div>
 
   <div class="flex items-center gap-2">
     <button
       type="button"
       onclick={() => (showStockSheet = true)}
-      class="tap-target flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950"
+      class="tap-target flex items-center gap-1.5 rounded-xl bg-[#E59E28] px-3 py-2 text-xs font-bold text-white"
     >
       <Boxes class="h-4 w-4" />
       <span>Stock: {data.product.stock_qty}</span>
@@ -77,10 +77,10 @@
       type="button"
       disabled={archiving || !onlineState.isOnline}
       onclick={toggleArchive}
-      class="tap-target flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-bold {data
+      class="tap-target flex items-center gap-1.5 rounded-xl bg-[#1E293B] px-3 py-2 text-xs font-bold {data
         .product.is_archived
-        ? 'text-emerald-600'
-        : 'text-rose-600'}"
+        ? 'text-emerald-400'
+        : 'text-rose-400'}"
     >
       {#if data.product.is_archived}
         <ArchiveRestore class="h-4 w-4" />

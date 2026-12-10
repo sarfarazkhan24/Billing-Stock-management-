@@ -81,14 +81,14 @@
 </script>
 
 <svelte:head>
-  <title>Settings — Ellora</title>
+  <title>Settings — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-  <a href="/more" aria-label="Back" class="tap-target flex items-center justify-center rounded-xl p-2">
+<header class="sticky top-0 z-30 flex items-center gap-3 bg-[#0F172A] px-4 py-3 text-white">
+  <a href="/more" aria-label="Back" class="tap-target flex items-center justify-center rounded-xl bg-[#1E293B] p-2">
     <ArrowLeft class="h-5 w-5" />
   </a>
-  <h1 class="text-lg font-bold">Settings & Backup</h1>
+  <h1 class="text-base font-extrabold">Settings & Backup</h1>
 </header>
 
 <main class="space-y-5 p-4">

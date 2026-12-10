@@ -18,23 +18,27 @@
 </script>
 
 <svelte:head>
-  <title>Customers — Ellora</title>
+  <title>Customers — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-  <h1 class="text-lg font-bold">Customers</h1>
-  <div class="relative mt-2">
+<header class="bg-[#0F172A] px-4 py-3.5 text-white">
+  <h1 class="text-base font-extrabold tracking-tight">Customers</h1>
+  <p class="text-[11px] font-medium text-[#94A3B8] tabular-nums">{filtered.length} customer(s)</p>
+</header>
+
+<div class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur">
+  <div class="relative">
     <Search
-      class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+      class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
     />
     <input
       type="search"
       bind:value={search}
       placeholder="Search name, firm, or phone..."
-      class="tap-target w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pr-3 pl-9 text-sm outline-none focus:border-sky-500"
+      class="tap-target w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[#E59E28]"
     />
   </div>
-</header>
+</div>
 
 <main class="space-y-2.5 p-4">
   {#if filtered.length === 0}

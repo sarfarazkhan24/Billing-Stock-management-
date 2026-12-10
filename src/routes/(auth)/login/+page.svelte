@@ -1,29 +1,38 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { toast } from '$lib/stores/toast.svelte';
-  import { ShieldCheck, Eye, EyeOff } from 'lucide-svelte';
+  import { Box, Eye, EyeOff } from 'lucide-svelte';
 
   let { form } = $props();
   let showPassword = $state(false);
   let loading = $state(false);
+  let username = $state('');
+  let password = $state('');
+
+  function fillDemoCredentials() {
+    username = 'admin';
+    password = 'ellora-admin-change-me';
+  }
 </script>
 
 <svelte:head>
-  <title>Sign In — Ellora Steel Furniture</title>
+  <title>Sign In — SAIF ENTERPRISES</title>
 </svelte:head>
 
-<main class="flex min-h-dvh flex-col items-center justify-center px-4 py-8">
+<main class="flex min-h-dvh flex-col items-center justify-center bg-[var(--bg-canvas)] px-4 py-8">
   <div
-    class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
+    class="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-sm"
   >
     <div class="mb-6 flex flex-col items-center text-center">
       <div
-        class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-sky-400 shadow"
+        class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F172A] text-[#E59E28] shadow"
       >
-        <ShieldCheck class="h-8 w-8" />
+        <Box class="h-7 w-7" strokeWidth={2.2} />
       </div>
-      <h1 class="text-xl font-bold tracking-tight">Ellora Steel Furniture</h1>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">Admin Sign In</p>
+      <h1 class="text-xl font-extrabold tracking-tight">SAIF ENTERPRISES</h1>
+      <p class="mt-0.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Steel Furniture Admin
+      </p>
     </div>
 
     {#if form?.error}
@@ -56,8 +65,9 @@
           name="username"
           type="text"
           autocomplete="username"
+          bind:value={username}
           required
-          class="tap-target w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 text-base outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+          class="tap-target h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 text-base outline-none focus:border-[#E59E28] focus:ring-2 focus:ring-[#E59E28]/25"
           placeholder="admin"
         />
       </div>
@@ -70,15 +80,16 @@
             name="password"
             type={showPassword ? 'text' : 'password'}
             autocomplete="current-password"
+            bind:value={password}
             required
-            class="tap-target w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-3 pr-12 pl-3.5 text-base outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+            class="tap-target h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] pr-12 pl-3.5 text-base outline-none focus:border-[#E59E28] focus:ring-2 focus:ring-[#E59E28]/25"
             placeholder="••••••••"
           />
           <button
             type="button"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             onclick={() => (showPassword = !showPassword)}
-            class="tap-target absolute top-1/2 right-1 -translate-y-1/2 flex items-center justify-center rounded-lg p-2 text-[var(--text-muted)]"
+            class="tap-target absolute top-1/2 right-1 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-[var(--text-muted)]"
           >
             {#if showPassword}
               <EyeOff class="h-5 w-5" />
@@ -92,9 +103,17 @@
       <button
         type="submit"
         disabled={loading}
-        class="tap-target w-full rounded-xl bg-slate-900 px-4 py-3.5 text-base font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60 dark:bg-sky-500 dark:text-slate-950"
+        class="tap-target w-full rounded-xl bg-[#E59E28] px-4 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#D97706] active:scale-[0.99] disabled:opacity-60"
       >
         {loading ? 'Signing in...' : 'Sign In'}
+      </button>
+
+      <button
+        type="button"
+        onclick={fillDemoCredentials}
+        class="tap-target w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-muted)] transition hover:text-[var(--text)]"
+      >
+        Fill Demo Credentials
       </button>
     </form>
   </div>
