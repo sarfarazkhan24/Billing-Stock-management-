@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search, Download, Share2, MessageCircle, FileText, Loader2 } from 'lucide-svelte';
+  import { Search, Download, Printer, Share2, MessageCircle, FileText, Loader2 } from 'lucide-svelte';
   import { formatINR } from '$lib/utils/money';
   import { generateInvoicePdfFromApi } from '$lib/pdf/mappers';
   import { generateDocumentPdf } from '$lib/pdf';
@@ -7,6 +7,7 @@
     downloadPdfBlob,
     fetchPublicDocLink,
     openWhatsAppChat,
+    printPdfBlob,
     sharePdfOrWhatsApp
   } from '$lib/utils/share';
   import { toast } from '$lib/stores/toast.svelte';
@@ -104,6 +105,19 @@
       toast.success(`Downloaded ${pdf.filename}`);
     } catch {
       toast.error('Failed to generate PDF');
+    } finally {
+      busyKey = null;
+    }
+  }
+
+  async function handlePrint(doc: HistoryDocRow) {
+    const key = `pr-${doc.kind}-${doc.id}`;
+    busyKey = key;
+    try {
+      const pdf = await buildPdfForDoc(doc);
+      printPdfBlob(pdf.blob);
+    } catch {
+      toast.error('Failed to prepare print view');
     } finally {
       busyKey = null;
     }
@@ -210,12 +224,12 @@
           <div class="text-right text-base font-extrabold">{formatINR(doc.grand_total)}</div>
         </div>
 
-        <div class="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-2.5">
+        <div class="mt-3 grid grid-cols-4 gap-1.5 border-t border-[var(--border)] pt-2.5">
           <button
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleDownload(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
+            class="tap-target flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
           >
             {#if busyKey === `dl-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
@@ -228,8 +242,22 @@
           <button
             type="button"
             disabled={busyKey !== null}
+            onclick={() => handlePrint(doc)}
+            class="tap-target flex items-center justify-center gap-1 rounded-xl bg-[#E59E28] py-2 text-xs font-bold text-white hover:bg-[#D97706]"
+          >
+            {#if busyKey === `pr-${doc.kind}-${doc.id}`}
+              <Loader2 class="h-4 w-4 animate-spin" />
+            {:else}
+              <Printer class="h-4 w-4" />
+            {/if}
+            <span>Print</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busyKey !== null}
             onclick={() => handleShare(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
+            class="tap-target flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
           >
             {#if busyKey === `sh-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
@@ -243,14 +271,14 @@
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleWhatsApp(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] py-2 text-xs font-bold text-white hover:bg-[#15803D]"
+            class="tap-target flex items-center justify-center gap-1 rounded-xl bg-[#16A34A] py-2 text-xs font-bold text-white hover:bg-[#15803D]"
           >
             {#if busyKey === `wa-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
             {:else}
               <MessageCircle class="h-4 w-4" />
             {/if}
-            <span>WhatsApp</span>
+            <span>WA</span>
           </button>
         </div>
       </div>

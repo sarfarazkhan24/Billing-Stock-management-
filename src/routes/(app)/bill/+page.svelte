@@ -9,6 +9,7 @@
     Loader2,
     ShoppingBag,
     Download,
+    Printer,
     Share2,
     MessageCircle
   } from 'lucide-svelte';
@@ -21,6 +22,7 @@
     downloadPdfBlob,
     fetchPublicDocLink,
     openWhatsAppChat,
+    printPdfBlob,
     sharePdfOrWhatsApp
   } from '$lib/utils/share';
   import type { CustomerDTO } from '$lib/server/repositories/customers.repository';
@@ -75,6 +77,19 @@
       toast.success(`Downloaded ${pdf.filename}`);
     } catch {
       toast.error('Failed to generate PDF');
+    } finally {
+      pdfBusy = false;
+    }
+  }
+
+  async function printCreatedPdf() {
+    if (!createdInvoice) return;
+    pdfBusy = true;
+    try {
+      const pdf = await generateInvoicePdfFromApi(createdInvoice.id, data.firm);
+      printPdfBlob(pdf.blob);
+    } catch {
+      toast.error('Failed to prepare print view');
     } finally {
       pdfBusy = false;
     }
@@ -282,7 +297,7 @@
         Total: <strong>{formatINR(createdInvoice.grand_total)}</strong> • Status:
         <span class="uppercase">{createdInvoice.payment_status}</span>
       </p>
-      <div class="mt-4 grid grid-cols-3 gap-2">
+      <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button
           type="button"
           disabled={pdfBusy}
@@ -291,6 +306,15 @@
         >
           <Download class="h-4 w-4 shrink-0" />
           <span>PDF</span>
+        </button>
+        <button
+          type="button"
+          disabled={pdfBusy}
+          onclick={printCreatedPdf}
+          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-[#E59E28] px-2.5 py-3 text-xs font-bold text-white hover:bg-[#D97706]"
+        >
+          <Printer class="h-4 w-4 shrink-0" />
+          <span>Print</span>
         </button>
         <button
           type="button"
