@@ -139,25 +139,25 @@
   <title>{data.quotation.number} — Ellora</title>
 </svelte:head>
 
-<header class="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+<header class="sticky top-0 z-30 flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
   <div class="flex items-center gap-2">
-    <a href="/quotes" aria-label="Back to quotes" class="tap-target flex items-center justify-center rounded-xl p-2">
+    <a href="/quotes" aria-label="Back to quotes" class="tap-target flex items-center justify-center rounded-xl bg-[#1E293B] p-2">
       <ArrowLeft class="h-5 w-5" />
     </a>
     <div>
-      <h1 class="text-base font-bold">{data.quotation.number}</h1>
-      <span class="text-xs font-semibold uppercase text-sky-600">{data.quotation.status}</span>
+      <h1 class="text-base font-extrabold">{data.quotation.number}</h1>
+      <span class="text-xs font-semibold uppercase text-[#E59E28]">{data.quotation.status}</span>
     </div>
   </div>
 
   <div class="flex gap-2">
-    <button type="button" disabled={busy} onclick={handleDownload} class="tap-target rounded-xl border border-[var(--border)] p-2.5" aria-label="Download PDF">
+    <button type="button" disabled={busy} onclick={handleDownload} class="tap-target rounded-xl bg-[#1E293B] p-2.5 text-white" aria-label="Download PDF">
       <Download class="h-4 w-4" />
     </button>
-    <button type="button" disabled={busy} onclick={handleShare} class="tap-target rounded-xl border border-[var(--border)] p-2.5" aria-label="Share PDF">
+    <button type="button" disabled={busy} onclick={handleShare} class="tap-target rounded-xl bg-[#1E293B] p-2.5 text-white" aria-label="Share PDF">
       <Share2 class="h-4 w-4" />
     </button>
-    <button type="button" disabled={busy} onclick={handleWhatsApp} class="tap-target rounded-xl bg-emerald-600 p-2.5 text-white" aria-label="WhatsApp">
+    <button type="button" disabled={busy} onclick={handleWhatsApp} class="tap-target rounded-xl bg-[#16A34A] p-2.5 text-white hover:bg-[#15803D]" aria-label="WhatsApp">
       <MessageCircle class="h-4 w-4" />
     </button>
   </div>

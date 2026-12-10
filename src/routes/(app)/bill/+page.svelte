@@ -287,7 +287,7 @@
           type="button"
           disabled={pdfBusy}
           onclick={downloadCreatedPdf}
-          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-slate-900 px-2.5 py-3 text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950"
+          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-[#0F172A] px-2.5 py-3 text-xs font-bold text-white"
         >
           <Download class="h-4 w-4 shrink-0" />
           <span>PDF</span>
@@ -296,7 +296,7 @@
           type="button"
           disabled={pdfBusy}
           onclick={shareCreatedPdf}
-          class="tap-target flex items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-3 text-xs font-bold"
+          class="tap-target flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-3 text-xs font-bold text-[var(--text)]"
         >
           <Share2 class="h-4 w-4 shrink-0" />
           <span>Share PDF</span>
@@ -305,7 +305,7 @@
           type="button"
           disabled={pdfBusy}
           onclick={openCreatedWhatsApp}
-          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-3 text-xs font-bold text-white"
+          class="tap-target flex items-center justify-center gap-1 rounded-xl bg-[#16A34A] px-2.5 py-3 text-xs font-bold text-white hover:bg-[#15803D]"
         >
           <MessageCircle class="h-4 w-4 shrink-0" />
           <span>WhatsApp</span>

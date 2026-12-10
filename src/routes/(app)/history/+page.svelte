@@ -215,7 +215,7 @@
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleDownload(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-bold"
+            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
           >
             {#if busyKey === `dl-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
@@ -229,7 +229,7 @@
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleShare(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2 text-xs font-bold"
+            class="tap-target flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-2 text-xs font-bold text-[var(--text)]"
           >
             {#if busyKey === `sh-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
@@ -243,7 +243,7 @@
             type="button"
             disabled={busyKey !== null}
             onclick={() => handleWhatsApp(doc)}
-            class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white"
+            class="tap-target flex items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] py-2 text-xs font-bold text-white hover:bg-[#15803D]"
           >
             {#if busyKey === `wa-${doc.kind}-${doc.id}`}
               <Loader2 class="h-4 w-4 animate-spin" />
