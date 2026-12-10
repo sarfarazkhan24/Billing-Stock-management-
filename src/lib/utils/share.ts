@@ -21,6 +21,24 @@ export function openWhatsAppChat(phone: string, text: string): boolean {
   return true;
 }
 
+export async function fetchPublicDocLink(
+  kind: 'invoice' | 'quotation',
+  id: number
+): Promise<string | null> {
+  try {
+    const res = await fetch('/api/share-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, id })
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { url?: string };
+    return data.url ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function downloadPdfBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

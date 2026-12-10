@@ -3,7 +3,12 @@
   import { ArrowLeft, Download, Share2, MessageCircle, ArrowRightCircle, CheckCircle2 } from 'lucide-svelte';
   import { formatINR } from '$lib/utils/money';
   import { generateDocumentPdf } from '$lib/pdf';
-  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import {
+    downloadPdfBlob,
+    fetchPublicDocLink,
+    openWhatsAppChat,
+    sharePdfOrWhatsApp
+  } from '$lib/utils/share';
   import { cart } from '$lib/stores/cart.svelte';
   import { toast } from '$lib/stores/toast.svelte';
 
@@ -70,8 +75,12 @@
   async function handleWhatsApp() {
     busy = true;
     try {
-      const pdf = await buildPdf();
-      if (!openWhatsAppChat(data.customer?.phone ?? '', pdf.summaryText)) {
+      const [pdf, shareUrl] = await Promise.all([
+        buildPdf(),
+        fetchPublicDocLink('quotation', data.quotation.id)
+      ]);
+      const msg = shareUrl ? `${pdf.summaryText}\n\nDownload PDF: ${shareUrl}` : pdf.summaryText;
+      if (!openWhatsAppChat(data.customer?.phone ?? '', msg)) {
         toast.error('Customer phone number missing');
       }
     } finally {

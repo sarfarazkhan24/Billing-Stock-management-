@@ -28,7 +28,8 @@ async function fetchAndEmbedImage(
 ): Promise<PDFImage | null> {
   if (!key) return null;
   try {
-    const res = await fetch(`/api/media/${key}`);
+    const src = key.startsWith('data:') ? key : `/api/media/${key}`;
+    const res = await fetch(src);
     if (!res.ok) return null;
     const blob = await res.blob();
 

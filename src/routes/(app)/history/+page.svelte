@@ -3,7 +3,12 @@
   import { formatINR } from '$lib/utils/money';
   import { generateInvoicePdfFromApi } from '$lib/pdf/mappers';
   import { generateDocumentPdf } from '$lib/pdf';
-  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import {
+    downloadPdfBlob,
+    fetchPublicDocLink,
+    openWhatsAppChat,
+    sharePdfOrWhatsApp
+  } from '$lib/utils/share';
   import { toast } from '$lib/stores/toast.svelte';
   import type { HistoryDocRow } from './+page.server';
 
@@ -127,8 +132,12 @@
     const key = `wa-${doc.kind}-${doc.id}`;
     busyKey = key;
     try {
-      const pdf = await buildPdfForDoc(doc);
-      if (!openWhatsAppChat(pdf.phone, pdf.summaryText)) {
+      const [pdf, shareUrl] = await Promise.all([
+        buildPdfForDoc(doc),
+        fetchPublicDocLink(doc.kind, doc.id)
+      ]);
+      const msg = shareUrl ? `${pdf.summaryText}\n\nDownload PDF: ${shareUrl}` : pdf.summaryText;
+      if (!openWhatsAppChat(pdf.phone, msg)) {
         toast.error('Customer phone number missing');
       }
     } catch {

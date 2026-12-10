@@ -13,6 +13,7 @@ const PUBLIC_PATHS = new Set(['/login', '/api/auth/login']);
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
   if (
+    pathname.startsWith('/doc/') ||
     pathname.startsWith('/icons/') ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/sw.js' ||

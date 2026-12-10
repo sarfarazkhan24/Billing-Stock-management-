@@ -1,4 +1,4 @@
-<script lang="ts">
+  <script lang="ts">
   import {
     Plus,
     Minus,
@@ -17,7 +17,12 @@
   import { onlineState } from '$lib/stores/online.svelte';
   import { toast } from '$lib/stores/toast.svelte';
   import { generateInvoicePdfFromApi } from '$lib/pdf/mappers';
-  import { downloadPdfBlob, openWhatsAppChat, sharePdfOrWhatsApp } from '$lib/utils/share';
+  import {
+    downloadPdfBlob,
+    fetchPublicDocLink,
+    openWhatsAppChat,
+    sharePdfOrWhatsApp
+  } from '$lib/utils/share';
   import type { CustomerDTO } from '$lib/server/repositories/customers.repository';
 
   let { data } = $props();
@@ -98,8 +103,12 @@
     if (!createdInvoice) return;
     pdfBusy = true;
     try {
-      const pdf = await generateInvoicePdfFromApi(createdInvoice.id, data.firm);
-      if (!openWhatsAppChat(pdf.phone, pdf.summaryText)) {
+      const [pdf, shareUrl] = await Promise.all([
+        generateInvoicePdfFromApi(createdInvoice.id, data.firm),
+        fetchPublicDocLink('invoice', createdInvoice.id)
+      ]);
+      const msg = shareUrl ? `${pdf.summaryText}\n\nDownload PDF: ${shareUrl}` : pdf.summaryText;
+      if (!openWhatsAppChat(pdf.phone, msg)) {
         toast.error('Customer phone number missing');
       }
     } catch {
